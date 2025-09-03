@@ -1,0 +1,51 @@
+{% extends 'news/base.html' %}
+
+{% block content %}
+<h2 class="text-2xl font-semibold mb-6">Последние новости</h2>
+
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    {% for article in articles %}
+    <a href="{% url 'news:news_detail' article.id %}" class="block hover:shadow-md transition">
+        <div class="bg-white shadow rounded p-4 flex flex-col h-full">
+            <!-- Верх: заголовок и дата -->
+            <div>
+                <h3 class="text-lg font-bold line-clamp-2 text-blue-700 hover:underline">{{ article.title }}</h3>
+                <p class="text-sm text-gray-500">{{ article.published_at|date:"d.m.Y H:i" }}</p>
+            </div>
+
+            <!-- Центр: описание -->
+            <div class="flex-grow mt-2 overflow-hidden">
+                <p class="text-sm text-gray-700 line-clamp-[6]">
+                    {{ article.summary }}
+                </p>
+            </div>
+
+            <!-- Низ карточки -->
+            <div class="mt-auto pt-3 border-t text-xs text-gray-600 space-y-1">
+                <div class="flex justify-between items-center">
+                    <span>🏷️ {{ article.industry }}</span>
+                    <span>
+                        {% if article.sentiment == "positive" %}
+                            😊 Positive
+                        {% elif article.sentiment == "negative" %}
+                            😠 Negative
+                        {% else %}
+                            😐 Neutral
+                        {% endif %}
+                    </span>
+                </div>
+
+                {% if article.topic and article.topic.keywords %}
+                <div class="mt-1 text-center">
+                    <span class="text-gray-500">Темы:</span>
+                    <span class="text-gray-700">{{ article.topic.keywords }}</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </a>
+    {% empty %}
+    <p>Нет новостей для отображения.</p>
+    {% endfor %}
+</div>
+{% endblock %}

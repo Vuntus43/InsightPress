@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>InsightPress</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100">
+
+<!-- Header -->
+<header class="fixed top-0 left-0 right-0 z-50 bg-white shadow px-4 py-3 flex justify-between items-center">
+    <div class="flex items-center gap-3">
+        <button id="toggleSidebar" class="bg-blue-600 text-white px-2 py-1 rounded hover:bg-blue-700 transition">☰</button>
+        <a href="{% url 'news:home' %}" class="text-2xl font-bold text-blue-600 no-underline hover:no-underline focus:outline-none">
+            InsightPress
+        </a>
+    </div>
+
+<form id="searchForm"
+      method="get"
+      action="{% if industry_slug %}{% url 'news:industry' industry_slug %}{% else %}{% url 'news:home' %}{% endif %}"
+
+      class="flex-1 mx-6 flex">
+    <input type="text" name="q" placeholder="Поиск новостей..." value="{{ request.GET.q }}"
+           class="flex-grow border border-gray-300 rounded-l px-3 py-1 focus:outline-none focus:ring-2 focus:ring-blue-400" />
+    <button type="submit" class="bg-blue-600 text-white px-3 rounded-r hover:bg-blue-700">🔍</button>
+
+    <select name="sentiment" class="border rounded px-2 py-1 ml-4">
+        <option value="">Тональность</option>
+        <option value="positive" {% if request.GET.sentiment == "positive" %}selected{% endif %}>Позитивные</option>
+        <option value="neutral" {% if request.GET.sentiment == "neutral" %}selected{% endif %}>Нейтральные</option>
+        <option value="negative" {% if request.GET.sentiment == "negative" %}selected{% endif %}>Негативные</option>
+    </select>
+
+    <input type="date" name="date" value="{{ request.GET.date }}" class="border rounded px-2 py-1 ml-2" />
+
+    <select name="sort" class="border rounded px-2 py-1 ml-2">
+        <option value="">Сортировка</option>
+        <option value="date" {% if request.GET.sort == "date" %}selected{% endif %}>По дате</option>
+        <option value="tone" {% if request.GET.sort == "tone" %}selected{% endif %}>По тональности</option>
+        <option value="title" {% if request.GET.sort == "title" %}selected{% endif %}>По алфавиту</option>
+    </select>
+</form>
+
+
+    <a href="#" class="text-blue-600 hover:underline ml-4">Дашборд</a>
+    <a href="#" class="text-blue-600 hover:underline">Вход</a>
+</header>
+
+<!-- Overlay -->
+<div id="overlay" class="fixed inset-0 bg-black bg-opacity-30 z-40 hidden transition-opacity duration-300"></div>
+
+<!-- Layout -->
+<div class="flex pt-20">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="w-64 bg-gray-100 fixed left-0 top-[3.7rem] bottom-0 overflow-y-auto z-40 transform -translate-x-full transition-transform duration-300">
+        <nav class="p-4 space-y-2">
+            <a href="{% url 'news:home' %}" class="block text-blue-600 font-semibold">Все отрасли</a>
+            {% for industry in industries %}
+                <a href="{% url 'news:industry' industry.slug %}" class="block text-gray-700 hover:text-blue-600 whitespace-nowrap overflow-hidden text-ellipsis">
+                    {{ industry.name }}
+                </a>
+            {% endfor %}
+        </nav>
+    </aside>
+
+    <!-- Content -->
+    <main class="flex-1 ml-0 transition-all duration-300 px-6">
+        {% block content %}{% endblock %}
+    </main>
+</div>
+
+<script>
+    const toggleBtn = document.getElementById('toggleSidebar');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
+
+    function openSidebar() {
+        sidebar.classList.remove('-translate-x-full');
+        overlay.classList.remove('hidden');
+    }
+
+    function closeSidebar() {
+        sidebar.classList.add('-translate-x-full');
+        overlay.classList.add('hidden');
+    }
+
+    toggleBtn.addEventListener('click', () => {
+        if (sidebar.classList.contains('-translate-x-full')) {
+            openSidebar();
+        } else {
+            closeSidebar();
+        }
+    });
+
+    overlay.addEventListener('click', closeSidebar);
+</script>
+
+<script>
+    const searchForm = document.getElementById("searchForm");
+
+    ["sentiment", "date", "sort"].forEach((name) => {
+        const input = searchForm.querySelector(`[name="${name}"]`);
+        if (input) {
+            input.addEventListener("change", () => {
+                searchForm.submit();
+            });
+        }
+    });
+</script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

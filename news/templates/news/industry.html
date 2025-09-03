@@ -1,0 +1,114 @@
+{% extends 'news/base.html' %}
+
+{% block content %}
+<h2 class="text-2xl font-semibold mb-4 text-center">Новости по отрасли: {{ selected_industry }}</h2>
+
+<!-- 📊 Графики + Топ-5 тем -->
+<div class="flex flex-col md:flex-row justify-center gap-6 mb-8">
+    <!-- 📈 Динамика -->
+    <div class="bg-white rounded shadow p-4 w-full md:w-1/3 h-72 flex flex-col items-center">
+        <h3 class="font-semibold text-lg mb-2 text-center">Динамика новостей</h3>
+        <div class="relative w-full h-full max-w-[400px]">
+            <canvas id="dateChart" class="w-full h-full"></canvas>
+        </div>
+    </div>
+
+    <!-- 🎯 Топ-5 тем -->
+    {% if top_topics %}
+    <div class="bg-white rounded shadow p-4 w-full md:w-1/3 h-72 flex flex-col items-start">
+        <h3 class="font-semibold text-lg mb-3 text-red-600 w-full text-center flex justify-center items-center">
+            📌 <span class="ml-1">Топ тем</span>
+        </h3>
+        <ul class="space-y-2 pl-1">
+            {% for topic in top_topics %}
+            <li class="flex items-center text-sm bg-blue-50 text-blue-900 px-3 py-1 rounded shadow-sm w-fit">
+                <svg class="w-4 h-4 mr-2 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M2.5 2.5a2.121 2.121 0 113 3l-.793.793 6.085 6.085 2.122-2.122a1 1 0 011.415 1.414l-2.121 2.121 1.5 1.5a2.121 2.121 0 11-3 3l-1.5-1.5-2.122 2.122a1 1 0 01-1.415-1.414l2.121-2.121L5.293 9.707 4.5 10.5a2.121 2.121 0 11-3-3l3-3z"/>
+                </svg>
+                {{ topic.topic__keywords }}
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+
+
+
+
+
+    <!-- 😊 Тональность -->
+    <div class="bg-white rounded shadow p-4 w-full md:w-1/3 h-72 flex flex-col items-center">
+        <h3 class="font-semibold text-lg mb-2 text-center">Тональность</h3>
+        <div class="relative w-full h-full max-w-[220px]">
+            <canvas id="sentimentChart" class="w-full h-full"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- 📋 Новости -->
+{% include "news/article_list.html" with articles=articles %}
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const dateLabels = {{ date_labels|safe }};
+    const dateCounts = {{ date_counts|safe }};
+
+    new Chart(document.getElementById('dateChart'), {
+        type: 'line',
+        data: {
+            labels: dateLabels,
+            datasets: [{
+                label: 'Кол-во новостей',
+                data: dateCounts,
+                fill: false,
+                borderColor: 'rgb(75, 192, 192)',
+                tension: 0.2
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                x: {
+                    title: { display: true, text: 'Дата' },
+                    ticks: {
+                        autoSkip: true,
+                        maxRotation: 45
+                    }
+                },
+                y: { beginAtZero: true }
+            }
+        }
+    });
+
+    const sentimentLabels = {{ sentiment_labels|safe }};
+    const sentimentCounts = {{ sentiment_counts|safe }};
+
+    new Chart(document.getElementById('sentimentChart'), {
+        type: 'pie',
+        data: {
+            labels: sentimentLabels,
+            datasets: [{
+                label: 'Тональность',
+                data: sentimentCounts,
+                backgroundColor: ['#4ade80', '#facc15', '#f87171']
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'right',
+                    labels: {
+                        boxWidth: 14,
+                        padding: 10
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}
